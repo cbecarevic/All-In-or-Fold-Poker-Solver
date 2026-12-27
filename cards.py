@@ -36,12 +36,20 @@ def list_combos(name: str) -> list[tuple[str, str]]:
     else: #offsuit
         for s1 in SUITS: 
             for s2 in SUITS:
-                combos.append((high + s1, low + s2))
+                if s1 != s2:
+                    combos.append((high + s1, low + s2))
 
     return combos
 
 
-
+def count_matchups(hand1: str, hand2: str) -> int:
+    """Ways to deal both hands without sharing cards"""
+    count = 0
+    for combo1 in list_combos(hand1):
+        for combo2 in list_combos(hand2):
+            if combo1[0] not in combo2 and combo1[1] not in combo2:
+                count += 1
+    return count
 
 
 
@@ -49,8 +57,12 @@ HANDS = [hand_name(row, col) for row in range(13) for col in range(13)]
 
 
 if __name__ == "__main__":
-    print (count_combos("22"))
-    print (count_combos("AKo"))
-    print (list_combos("22"))
-    print (list_combos("AKo"))
+    for h in HANDS:
+        if len(list_combos(h)) != count_combos(h):
+            print("wrong:", h)
+
+    print(count_matchups("AA", "KK"))             # 36
+    print(count_matchups("AA", "AA"))             # 6
+    print(count_matchups("AA", "AKs"))            # 12
+    print(sum(count_matchups(a, b) for a in HANDS for b in HANDS))    # 1624350
     

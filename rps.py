@@ -35,8 +35,31 @@ def train(rounds):
     return get_strategy(regret_totals)
 
 
+
+def self_play(rounds):
+    regrets_a = np.zeros(3)
+    regrets_b = np.zeros(3)
+    strategy_sum = np.zeros(3)
+
+    for _ in range(rounds):
+        strategy_a = get_strategy(regrets_a)
+        strategy_b = get_strategy(regrets_b)
+
+        move_a = np.random.choice(3, p=strategy_a)
+        move_b = np.random.choice(3, p=strategy_b)
+
+        regrets_a += get_regrets(move_a, move_b)
+        regrets_b += get_regrets(move_b, move_a)
+
+        strategy_sum += strategy_a      
+
+    print("A last:   ", get_strategy(regrets_a))
+    print("A average:", strategy_sum / rounds)             
+
+
 if __name__ == "__main__":
-    print(train(10000))
+    print(train(100000))
+    self_play(100000)
 
 print(get_strategy([-5, 1, 3]))    # [0 0.25 0.75]
 print(get_strategy([0, 0, 0]))     # [0.33 0.33 0.33]
